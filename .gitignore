@@ -1,0 +1,12 @@
+# Large sequencing files
+fastq/
+trimmed_reads/
+aligned_reads/
+alignment_logs/
+multiqc_report/
+
+# reference genome
+reference_genome/
+
+# Misc
+.DS_Store

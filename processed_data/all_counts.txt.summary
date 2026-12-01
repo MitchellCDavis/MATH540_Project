@@ -1,0 +1,15 @@
+Status	aligned_reads/ERR2276797_sorted.bam	aligned_reads/ERR2276798_sorted.bam	aligned_reads/ERR2276799_sorted.bam	aligned_reads/ERR2276800_sorted.bam	aligned_reads/ERR2276801_sorted.bam	aligned_reads/ERR2276802_sorted.bam	aligned_reads/ERR2276803_sorted.bam	aligned_reads/ERR2276804_sorted.bam
+Assigned	4764510	2463408	6462347	4753855	3752816	5037802	2140724	2814646
+Unassigned_Unmapped	627045	295259	760771	561467	478241	720047	230124	435486
+Unassigned_Read_Type	0	0	0	0	0	0	0	0
+Unassigned_Singleton	0	0	0	0	0	0	0	0
+Unassigned_MappingQuality	0	0	0	0	0	0	0	0
+Unassigned_Chimera	0	0	0	0	0	0	0	0
+Unassigned_FragmentLength	0	0	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0	0	0
+Unassigned_MultiMapping	1686466	708176	2081768	1637629	1234502	1977718	656571	1250221
+Unassigned_Secondary	0	0	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0	0	0
+Unassigned_NoFeatures	3620612	1401179	4692788	2975152	2482605	4254106	1389085	2166913
+Unassigned_Overlapping_Length	0	0	0	0	0	0	0	0
+Unassigned_Ambiguity	784717	310862	839613	616284	551511	659075	277834	362813
