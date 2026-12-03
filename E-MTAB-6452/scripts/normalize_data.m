@@ -36,60 +36,73 @@ addpath('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\DESeq2-
 allCounts = [infoTable(:,1), sampleTable, controlTable];
 
 
-%% DESeq-style normalization using all samples together --> https://github.com/jbmorlot/DESeq2-matlab
+%% DESeq-style normalization. median of ratios. NOT doing the full pipeline, because it splits into two matrices and then we can't do apples to apples of starve and control --> https://github.com/jbmorlot/DESeq2-matlab
+
+% Normalize all 8 samples together so they share a common scale. Sample
+% order is m6, m15, m30, m72, m120, p6, p30, p120 (see the variable
+% infoTable)
 
 % Extract raw counts
-% Rows = genes, columns = samples
 K = double(allCounts{:, 2:end});
 
-% Geometric mean for each gene across all 8 samples
+% Calculate geometric mean for each gene across all samples
 geoMeans = geomean(K, 2);
 
-% Exclude genes with zero geometric mean
+% Exclude genes with a geometric mean of zero (there's just no count)
 validGenes = geoMeans > 0;
 
-% Calculate count/geometric-mean ratios
+% Calculate ratios of counts to geometric means
 ratios = K(validGenes,:) ./ geoMeans(validGenes);
 
-% Estimate one size factor per sample
+% Calculate one size factor for each sample
 sizeFactors = median(ratios, 1);
 
-% Center size factors around geometric mean of 1
-sizeFactors = sizeFactors / geomean(sizeFactors);
+% Center size factors so their geometric mean is 1
+sizeFactors = sizeFactors ./ geomean(sizeFactors);
 
-% Normalize counts
+% Normalize all counts using the shared size factors
 normalizedCounts = K ./ sizeFactors;
 
-% Store sample names and size factors
+%% Organize normalized expression by condition
+
+% Sample names
 sampleNames = allCounts.Properties.VariableNames(2:end);
 
+% Size factor table
 sizeFactorTable = table( ...
     string(sampleNames)', sizeFactors', ...
     'VariableNames', {'Sample','SizeFactor'});
 
+disp('Normalization size factors:')
 disp(sizeFactorTable);
 
-% Columns 1-5: starvation (6, 15, 30, 72, 120 h)
+% Starvation: 6, 15, 30, 72, 120 hours
 starvationNorm = normalizedCounts(:, 1:5);
 
-% Columns 6-8: controls (6, 30, 120 h)
+% Controls: 6, 30, 120 hours
 controlNorm = normalizedCounts(:, 6:8);
 
+% Time vectors
 starvationTimes = [6 15 30 72 120];
 controlTimes = [6 30 120];
 
+% Gene IDs
 geneIDs = string(allCounts{:,1});
+
+%% Save normalized data
 
 scriptDir = fileparts(mfilename('fullpath'));
 projectDir = fileparts(fileparts(scriptDir));
-saveFile = fullfile(projectDir, 'processed_data', 'normalizedExpression.mat');
+
+saveFile = fullfile(projectDir, 'processed_data', ...
+    'normalizedExpression.mat');
 
 save(saveFile, ...
     'normalizedCounts', 'starvationNorm', 'controlNorm', ...
     'starvationTimes', 'controlTimes', 'geneIDs', ...
     'sizeFactors', 'sizeFactorTable');
 
-%% check that worked
+%% Check output
 
+disp('Normalized expression matrix dimensions:')
 disp(size(normalizedCounts))
-
