@@ -2,6 +2,8 @@
 
 ## Data Processing
 
+Loosely based on https://doi.org/10.21769/BioProtoc.5295
+
 ### Download raw files
 Access https://www.ebi.ac.uk/biostudies/ArrayExpress/studies/E-MTAB-6452#mt-E-MTAB-6452 using Globus to transfer into ./fastq/
 
