@@ -4,7 +4,7 @@ function results = geneDMD(data, time)
 % n-hour grid using PCHIP and performs exact DMD.
 %
 % INPUTS:
-%   data - the gene data
+%   data - the gene data (genes x time points)
 %   time - time values for each timepoint
 %
 % OUTPUTS:
@@ -17,7 +17,7 @@ maximumRank = 4; % rank <= 4
 
 % simple input validation (feel free to change/remove if it causes issues)
 if (size(time, 1) == 1)
-    time = time(:)'; % transposes to make the time values a column matrix
+    time = time(:)'; % transposes to make the time values a column matrix (makes code easier later)
 end
 if size(data,2) ~= length(time)
     error('A time value must be given for each time step');
