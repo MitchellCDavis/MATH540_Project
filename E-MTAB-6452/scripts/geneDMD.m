@@ -14,6 +14,7 @@ function results = geneDMD(data, time)
 % hyperparams (can be edited to change the DMD settings)
 timeSteps = 6; % 6 hour time steps
 maximumRank = 4; % rank <= 4
+growdecayThresh = 1e-6; % threshold used to determine classification of a growth rate
 
 % simple input validation (feel free to change/remove if it causes issues)
 if (size(time, 1) == 1)
@@ -83,9 +84,9 @@ end
 % clasifies the modes into a string representation (for ease of reading output)
 modeType = strings(r,1);
 for k = 1:r
-    if growthRate(k) < -1e-6
+    if growthRate(k) < -growdecayThresh
         modeType(k) = "Decaying";
-    elseif growthRate(k) > 1e-6
+    elseif growthRate(k) > growdecayThresh
         modeType(k) = "Growing";
     else
         modeType(k) = "Sustained";
