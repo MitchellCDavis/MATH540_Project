@@ -1,4 +1,4 @@
-function results = geneDMD(data, time)
+function results = geneDMD(data, time, selRank)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Interpolates samples x time-points data onto a uniform
 % n-hour grid using PCHIP and performs exact DMD.
@@ -13,7 +13,7 @@ function results = geneDMD(data, time)
 
 % hyperparams (can be edited to change the DMD settings)
 timeSteps = 6; % 6 hour time steps
-maximumRank = 4; % rank <= 4
+maximumRank = selRank; % rank <= 4
 growdecayThresh = 1e-6; % threshold used to determine classification of a growth rate
 
 % simple input validation (feel free to change/remove if it causes issues)

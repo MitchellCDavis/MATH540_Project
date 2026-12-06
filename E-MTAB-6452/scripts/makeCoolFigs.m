@@ -6,8 +6,8 @@ dataControl = normalizedCounts(:, 6:end);
 sampleColHours = [6, 15, 30, 72, 120];
 controlColHours = [6, 30, 120];
 
-sampleResuts = geneDMD(dataSample, sampleColHours);
-controlResults = geneDMD(dataControl, controlColHours);
+sampleResuts = geneDMD(dataSample, sampleColHours, 8);
+controlResults = geneDMD(dataControl, controlColHours, 8);
 
 
 
@@ -196,5 +196,121 @@ function visualizeDMD(results, geneNames, condition, topN)
 
 end
 
-%%
+%% R2 thing 
 
+% DMD R-SQUARED VS NUMBER OF MODES
+% Starvation data
+
+sampleData = normalizedCounts(:,1:5);
+sampleHours = [6 15 30 72 120];
+
+maxModes = 8;
+
+R2_global = zeros(maxModes,1);
+R2_withinGene = zeros(maxModes,1);
+R2_medianGene = zeros(maxModes,1);
+
+actualRanks = zeros(maxModes,1);
+
+% Time relative to first measurement
+t = sampleHours - sampleHours(1);
+
+% Remove genes with essentially no temporal variation
+geneMean = mean(sampleData,2);
+geneSST = sum((sampleData-geneMean).^2,2);
+
+validGenes = geneSST > 1e-12;
+
+for N = 1:maxModes
+
+    fprintf('Running DMD with %d modes...\n',N);
+
+    results = geneDMD(sampleData,sampleHours,N);
+
+    actualRanks(N) = results.rank;
+
+    % Extract DMD results
+    Phi = results.modes;
+    b = results.dataAmps(:);
+    omega = results.dmdContiniousEigs(:);
+
+    % Reconstruct original measurement times
+    timeDynamics = exp(omega*t);
+
+    modalDynamics = bsxfun(@times,b,timeDynamics);
+
+    reconstructedData = real(Phi*modalDynamics);
+
+    %A. GLOBAL R-SQUARED
+
+    actual = sampleData(:);
+    predicted = reconstructedData(:);
+
+    SSE = sum((actual-predicted).^2);
+    SST = sum((actual-mean(actual)).^2);
+
+    R2_global(N) = 1-SSE/SST;
+
+
+    % B. WITHIN-GENE R-SQUARED
+
+    % Center each gene around its own temporal mean
+    actualCentered = sampleData(validGenes,:) - ...
+        geneMean(validGenes);
+
+    predictedCentered = reconstructedData(validGenes,:) - ...
+        mean(reconstructedData(validGenes,:),2);
+
+    SSE = sum((actualCentered(:)-predictedCentered(:)).^2);
+
+    SST = sum(actualCentered(:).^2);
+
+    R2_withinGene(N) = 1-SSE/SST;
+
+
+    % C. MEDIAN GENE-WISE R-SQUARED
+
+    actualValid = sampleData(validGenes,:);
+    predictedValid = reconstructedData(validGenes,:);
+
+    geneSSE = sum((actualValid-predictedValid).^2,2);
+
+    geneR2 = 1-geneSSE./geneSST(validGenes);
+
+    R2_medianGene(N) = median(geneR2);
+
+end
+
+
+% PLOT RESULTS
+
+figure;
+
+bar(1:maxModes,[R2_global R2_withinGene R2_medianGene]);
+
+xlabel('Number of DMD modes');
+ylabel('R^2');
+
+title('Starvation: DMD Reconstruction Accuracy');
+
+legend('Global R^2','Within-gene R^2', ...
+       'Median gene-wise R^2', ...
+       'Location','best');
+
+xticks(1:maxModes);
+grid on;
+
+
+% RESULTS TABLE
+
+resultsTable = table( ...
+    (1:maxModes)', ...
+    actualRanks, ...
+    R2_global, ...
+    R2_withinGene, ...
+    R2_medianGene, ...
+    'VariableNames', ...
+    {'RequestedModes','ActualRank','GlobalR2', ...
+     'WithinGeneR2','MedianGeneR2'});
+
+disp(resultsTable);

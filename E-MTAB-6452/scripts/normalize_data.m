@@ -3,7 +3,8 @@
 %load all_counts.txt.gz
 
 %data = gunzip('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt.gz'); %edit path for your own sake
-countsDat = readtable('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt');
+%countsDat = readtable('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt');
+countsDat = readtable('D:\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt');
 
 %% rename the headers to something a little more interpretable than the ERR...
 
@@ -17,6 +18,15 @@ countsDat.Properties.VariableNames(7:14) = { ...
     'p30_control_30h_reads', ...
     'p6_control_6h_reads'};
 
+
+%filter to the protein_coding_gene_ids.txxt
+
+proteinRows = readtable('D:\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\protein_coding_gene_ids.txt');
+ids = proteinRows{:,1};
+idx = ismember(countsDat.Geneid, ids);
+countsDat = countsDat(idx,:);
+
+
 %pull out seperate tables for info, samples, and controls. order them based
 %on time
 
@@ -29,7 +39,7 @@ controlTable.Properties.VariableNames = countsDat.Properties.VariableNames([14 1
 
 %% do deseq2 normalization to get coeffs and stuff
 
-addpath('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\DESeq2-matlab-master')
+%addpath('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\DESeq2-matlab-master')
 
 
 % Time-sorted starvation and control samples
