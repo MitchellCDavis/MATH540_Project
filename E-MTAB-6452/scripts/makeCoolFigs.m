@@ -1,13 +1,13 @@
 %% load data
 
-dataSample = normalizedCounts(:, 1:5);
-dataControl = normalizedCounts(:, 6:end);
+% dataSample = normalizedCounts(:, 1:5);
+% dataControl = normalizedCounts(:, 6:end);
 
 sampleColHours = [6, 15, 30, 72, 120];
 controlColHours = [6, 30, 120];
 
-sampleResuts = geneDMD(dataSample, sampleColHours, 8);
-controlResults = geneDMD(dataControl, controlColHours, 8);
+sampleResuts = geneDMD(starvationLog, sampleColHours, 7);
+controlResults = geneDMD(controlLog, controlColHours, 7);
 
 
 
@@ -171,22 +171,46 @@ function visualizeDMD(results, geneNames, condition, topN)
 
     % 6. TOP GENES PER MODE
 
+    % for k = 1:r
+    % 
+    %     idx = find(dominantMode == k);
+    % 
+    %     [~,order] = sort(abs(Phi(idx,k)),'descend');
+    % 
+    %     n = min(15,length(order));
+    % 
+    %     idx = idx(order(1:n));
+    % 
+    %     geneTable = table( ...
+    %         geneNames(idx), ...
+    %         abs(Phi(idx,k)), ...
+    %         'VariableNames',{'Gene','Loading'});
+    % 
+    %     fprintf('\n%s - MODE %d\n',condition,k);
+    %     fprintf('Growth rate: %.5f / hour\n', ...
+    %         results.growthRate(k));
+    % 
+    %     disp(geneTable);
+    % 
+    % end
+    % 6. TOP 20 GENES PER MODE
+
     for k = 1:r
 
-        idx = find(dominantMode == k);
+        % Rank all genes by absolute loading in this mode
+        [loadings, idx] = sort(abs(Phi(:,k)), 'descend');
 
-        [~,order] = sort(abs(Phi(idx,k)),'descend');
+        % Select top 20 genes
+        n = min(20, length(idx));
+        idx = idx(1:n);
 
-        n = min(15,length(order));
-
-        idx = idx(order(1:n));
-
+        % Create table
         geneTable = table( ...
             geneNames(idx), ...
-            abs(Phi(idx,k)), ...
-            'VariableNames',{'Gene','Loading'});
+            loadings(1:n), ...
+            'VariableNames', {'Gene', 'Loading'});
 
-        fprintf('\n%s - MODE %d\n',condition,k);
+        fprintf('\n%s - MODE %d\n', condition, k);
         fprintf('Growth rate: %.5f / hour\n', ...
             results.growthRate(k));
 
@@ -201,7 +225,8 @@ end
 % DMD R-SQUARED VS NUMBER OF MODES
 % Starvation data
 
-sampleData = normalizedCounts(:,1:5);
+% sampleData = normalizedCounts(:,1:5);
+sampleData = starvationLog;
 sampleHours = [6 15 30 72 120];
 
 maxModes = 8;

@@ -4,7 +4,7 @@
 
 %data = gunzip('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt.gz'); %edit path for your own sake
 %countsDat = readtable('C:\Users\lukeh\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt');
-countsDat = readtable('D:\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\all_counts.txt');
+countsDat = readtable('Users/davissineath/Research/class/MATH540_Project/processed_data/all_counts.txt');
 
 %% rename the headers to something a little more interpretable than the ERR...
 
@@ -21,7 +21,7 @@ countsDat.Properties.VariableNames(7:14) = { ...
 
 %filter to the protein_coding_gene_ids.txxt
 
-proteinRows = readtable('D:\OneDrive\UM\SCHOOL\Math 540\proj\MATH540_Project\processed_data\protein_coding_gene_ids.txt');
+proteinRows = readtable('Users/davissineath/Research/class/MATH540_Project/processed_data/protein_coding_gene_ids.txt');
 ids = proteinRows{:,1};
 idx = ismember(countsDat.Geneid, ids);
 countsDat = countsDat(idx,:);
@@ -73,31 +73,37 @@ sizeFactors = sizeFactors ./ geomean(sizeFactors);
 % Normalize all counts using the shared size factors
 normalizedCounts = K ./ sizeFactors;
 
+%% Log-transform normalized counts
+
+logCounts = log2(normalizedCounts + 1);
+
+%% Gene-wise standardization (optional)
+
+geneMean = mean(logCounts, 2);
+geneStd = std(logCounts, 0, 2);
+
+% Prevent division by zero
+geneStd(geneStd == 0) = 1;
+
+zscoreCounts = (logCounts - geneMean) ./ geneStd;
+
 %% Organize normalized expression by condition
 
-% Sample names
-sampleNames = allCounts.Properties.VariableNames(2:end);
-
-% Size factor table
-sizeFactorTable = table( ...
-    string(sampleNames)', sizeFactors', ...
-    'VariableNames', {'Sample','SizeFactor'});
-
-disp('Normalization size factors:')
-disp(sizeFactorTable);
-
-% Starvation: 6, 15, 30, 72, 120 hours
+% DESeq-normalized counts
 starvationNorm = normalizedCounts(:, 1:5);
-
-% Controls: 6, 30, 120 hours
 controlNorm = normalizedCounts(:, 6:8);
+
+% Log-normalized counts
+starvationLog = logCounts(:, 1:5);
+controlLog = logCounts(:, 6:8);
+
+% Standardized log-normalized counts
+starvationZscore = zscoreCounts(:, 1:5);
+controlZscore = zscoreCounts(:, 6:8);
 
 % Time vectors
 starvationTimes = [6 15 30 72 120];
 controlTimes = [6 30 120];
-
-% Gene IDs
-geneIDs = string(allCounts{:,1});
 
 %% Save normalized data
 
@@ -109,10 +115,11 @@ saveFile = fullfile(projectDir, 'processed_data', ...
 
 save(saveFile, ...
     'normalizedCounts', 'starvationNorm', 'controlNorm', ...
+    'logCounts', 'starvationLog', 'controlLog', ...
+    'zscoreCounts', 'starvationZscore', 'controlZscore', ...
     'starvationTimes', 'controlTimes', 'geneIDs', ...
     'sizeFactors', 'sizeFactorTable');
 
 %% Check output
-
 disp('Normalized expression matrix dimensions:')
 disp(size(normalizedCounts))
